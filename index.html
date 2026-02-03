@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz Eletrônica Digital - SENAI</title>
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #f4f4f4; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; }
+        #quiz-container { background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); width: 100%; max-width: 500px; text-align: center; position: relative; }
+        .header { color: #004a8e; font-weight: bold; font-size: 24px; margin-bottom: 10px; border-bottom: 2px solid #004a8e; padding-bottom: 10px; }
+        .footer { margin-top: 20px; font-size: 14px; color: #555; font-style: italic; }
+        .info-bar { display: flex; justify-content: space-between; margin-bottom: 20px; font-weight: bold; }
+        .lives { color: #e74c3c; }
+        .hidden { display: none; }
+        input[type="text"] { width: 80%; padding: 10px; margin: 10px 0; border: 1px solid #ccc; border-radius: 5px; }
+        button { background-color: #004a8e; color: white; border: none; padding: 12px 20px; border-radius: 5px; cursor: pointer; font-size: 16px; width: 100%; margin-top: 10px; }
+        button:hover { background-color: #003566; }
+        .option-btn { background-color: #f8f9fa; color: #333; border: 1px solid #ddd; margin: 5px 0; text-align: left; transition: 0.2s; }
+        .option-btn:hover { background-color: #e9ecef; }
+        .question-text { font-size: 18px; margin-bottom: 20px; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div id="quiz-container">
+    <div class="header">SENAI</div>
+
+    <div id="login-screen">
+        <h3>Bem-vindo ao Quiz de Eletrônica Digital</h3>
+        <input type="text" id="student-name" placeholder="Nome Completo">
+        <input type="text" id="student-class" placeholder="Turma">
+        <button onclick="startQuiz()">Iniciar Quiz</button>
+    </div>
+
+    <div id="quiz-screen" class="hidden">
+        <div class="info-bar">
+            <span id="display-name"></span>
+            <span class="lives">Vidas: <span id="life-count">3</span> ❤️</span>
+        </div>
+        <div id="question-area">
+            <div class="question-text" id="q-text"></div>
+            <div id="options-area"></div>
+        </div>
+    </div>
+
+    <div id="result-screen" class="hidden">
+        <h2 id="result-title"></h2>
+        <p id="result-desc"></p>
+        <button onclick="location.reload()">Tentar Novamente</button>
+    </div>
+
+    <div class="footer">Prof° Platini</div>
+</div>
+
+<script>
+    let lives = 3;
+    let currentQuestionIndex = 0;
+    let studentData = { name: '', class: '' };
+
+    const questions = [
+        { q: "O que significa a sigla BIT?", options: ["Binary Digit", "Basic Information", "Binary Text", "Bateria Interna"], correct: 0 },
+        { q: "Qual o nome do sistema que utiliza apenas 0 e 1?", options: ["Decimal", "Hexadecimal", "Binário", "Octal"], correct: 2 },
+        { q: "Quantos algarismos existem no sistema decimal?", options: ["2", "8", "10", "16"], correct: 2 },
+        { q: "Na eletrônica, o número '1' geralmente representa:", options: ["Desligado", "Ligado / Presença de Tensão", "Erro", "Metade da carga"], correct: 1 },
+        { q: "O número '0' na lógica digital é conhecido como:", options: ["Nível Alto (High)", "Nível Baixo (Low)", "Sinal Positivo", "Corrente Alternada"], correct: 1 },
+        { q: "Um conjunto de 8 BITS forma um:", options: ["Mega", "Chip", "Byte", "Kilobit"], correct: 2 },
+        { q: "Qual a base numérica do sistema binário?", options: ["Base 10", "Base 2", "Base 8", "Base 5"], correct: 1 },
+        { q: "O sistema decimal vai de qual número até qual?", options: ["1 a 10", "0 a 1", "0 a 9", "0 a 10"], correct: 2 },
+        { q: "Em binário, o número que vem logo após o 1 é:", options: ["2", "0", "10", "11"], correct: 2 },
+        { q: "A eletrônica digital estuda sinais que são:", options: ["Contínuos", "Discretos (0 e 1)", "Infinitos", "Ondas Sonoras"], correct: 1 },
+        { q: "Como o computador entende a nossa linguagem?", options: ["Transformando em Decimal", "Transformando em Binário", "Através de fotos", "Ele não entende"], correct: 1 },
+        { q: "Quantas combinações diferentes podemos fazer com 2 bits?", options: ["2", "4", "8", "16"], correct: 1 },
+        { q: "Qual desses NÃO é um dígito binário?", options: ["0", "1", "2", "Nenhum"], correct: 2 },
+        { q: "O termo 'Digital' vem de 'Dígito'. Isso está:", options: ["Correto", "Incorreto", "Depende do circuito", "Somente em inglês"], correct: 0 },
+        { q: "Se um sensor detecta 'luz acesa', ele envia qual sinal?", options: ["0", "1", "X", "Desligar"], correct: 1 }
+    ];
+
+    function startQuiz() {
+        const name = document.getElementById('student-name').value;
+        const turma = document.getElementById('student-class').value;
+        if (!name || !turma) return alert("Preencha nome e turma!");
+
+        studentData = { name, class: turma };
+        document.getElementById('display-name').innerText = name;
+        document.getElementById('login-screen').classList.add('hidden');
+        document.getElementById('quiz-screen').classList.remove('hidden');
+        showQuestion();
+    }
+
+    function showQuestion() {
+        const q = questions[currentQuestionIndex];
+        document.getElementById('q-text').innerText = `${currentQuestionIndex + 1}. ${q.q}`;
+        const optionsArea = document.getElementById('options-area');
+        optionsArea.innerHTML = '';
+
+        q.options.forEach((opt, index) => {
+            const btn = document.createElement('button');
+            btn.innerText = opt;
+            btn.className = 'option-btn';
+            btn.onclick = () => checkAnswer(index);
+            optionsArea.appendChild(btn);
+        });
+    }
+
+    function checkAnswer(choice) {
+        if (choice === questions[currentQuestionIndex].correct) {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < questions.length) {
+                showQuestion();
+            } else {
+                endQuiz(true);
+            }
+        } else {
+            lives--;
+            document.getElementById('life-count').innerText = lives;
+            if (lives <= 0) {
+                endQuiz(false);
+            } else {
+                alert("Resposta errada! Tente novamente.");
+            }
+        }
+    }
+
+    function endQuiz(win) {
+        document.getElementById('quiz-screen').classList.add('hidden');
+        document.getElementById('result-screen').classList.remove('hidden');
+        const title = document.getElementById('result-title');
+        const desc = document.getElementById('result-desc');
+
+        if (win) {
+            title.innerText = "Parabéns, " + studentData.name + "!";
+            desc.innerText = "Você concluiu o quiz de Eletrônica Digital com sucesso.";
+        } else {
+            title.innerText = "Game Over!";
+            desc.innerText = "Suas vidas acabaram. Estude mais um pouco os conceitos de bits e binários!";
+        }
+    }
+</script>
+
+</body>
+</html>
